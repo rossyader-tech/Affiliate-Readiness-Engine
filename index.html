@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Affiliate Program Sizing & Structure Engine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0E1A24; --panel:#142430; --panel2:#1B2E3A; --line:#273D4A;
+    --ink:#EAF1F4; --muted:#8AA0AD; --signal:#45C4B0; --signal-dim:#2C7E72;
+    --cite:#F2B441; --low:#E2685B; --amber:#E0A23C; --green:#45C4B0;
+    --mono:'IBM Plex Mono',ui-monospace,monospace;
+    --body:'Inter',system-ui,sans-serif; --disp:'Space Grotesk',var(--body);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);line-height:1.5}
+  .wrap{max-width:1120px;margin:0 auto;padding:32px 20px 96px}
+  .eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--signal);margin:0 0 14px}
+  h1{font-family:var(--disp);font-weight:600;font-size:clamp(27px,4.6vw,42px);line-height:1.08;letter-spacing:-.02em;margin:0 0 14px;max-width:22ch}
+  h1 em{font-style:normal;color:var(--cite)}
+  .lede{font-size:16px;color:var(--muted);max-width:68ch;margin:0 0 28px}
+  .grid{display:grid;grid-template-columns:352px 1fr;gap:22px;align-items:start}
+  @media (max-width:860px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;margin:0 0 18px}
+  .card.hero-out{border-color:var(--signal-dim);background:linear-gradient(135deg,#0f2b25,#142430)}
+  .card h2{font-family:var(--disp);font-weight:600;font-size:15px;margin:0 0 4px;letter-spacing:.01em}
+  .card .sub{font-size:12.5px;color:var(--muted);margin:0 0 16px}
+  .group-label{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--signal);margin:20px 0 4px;padding-top:16px;border-top:1px solid var(--line)}
+  .group-label:first-child{margin-top:0;padding-top:0;border-top:none}
+  label.fld{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:12px 0 6px}
+  select,input[type=number]{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:9px;color:var(--ink);font-family:var(--mono);font-size:13px;padding:10px 11px}
+  select:focus,input:focus{outline:none;border-color:var(--signal-dim)}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .hint{font-size:11px;color:var(--muted);margin:5px 0 0;font-family:var(--mono)}
+  .note{font-size:12px;color:var(--muted)}
+  .hidden{display:none}
+
+  input[type=range]{width:100%;accent-color:var(--signal);margin:0}
+  .slider-row{display:flex;align-items:center;gap:12px}
+  .slider-val{font-family:var(--disp);font-weight:600;font-size:18px;color:var(--signal);min-width:46px;text-align:right}
+  .presets{display:flex;gap:6px;margin:9px 0 0}
+  .preset{font-family:var(--mono);font-size:12px;padding:5px 10px;border:1px solid var(--line);border-radius:7px;background:var(--panel2);color:var(--muted);cursor:pointer;flex:1}
+  .preset:hover{color:var(--signal);border-color:var(--signal-dim)}
+  .preset.on{color:var(--signal);border-color:var(--signal)}
+  .guidance{font-size:12px;color:var(--cite);margin:0 0 8px;font-style:italic}
+
+  .verdict{border-radius:14px;padding:22px;margin:0 0 18px;border:1px solid var(--line)}
+  .v-green{background:linear-gradient(135deg,#0f2b25,#142430);border-color:var(--signal-dim)}
+  .v-amber{background:linear-gradient(135deg,#2e2513,#142430);border-color:#6b541d}
+  .v-red{background:linear-gradient(135deg,#2e1613,#142430);border-color:#6b2b27}
+  .v-label{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;margin:0 0 8px}
+  .v-green .v-label{color:var(--green)} .v-amber .v-label{color:var(--amber)} .v-red .v-label{color:var(--low)}
+  .v-head{font-family:var(--disp);font-weight:600;font-size:20px;margin:0 0 8px;line-height:1.15}
+  .v-body{font-size:14px;color:#D6E0E6;margin:0}
+  .v-body strong{color:var(--ink)}
+
+  .headline-num{font-family:var(--disp);font-weight:700;font-size:40px;line-height:1;color:var(--signal);margin:0}
+  .headline-cap{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:6px 0 0}
+
+  .factors{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .factor{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:9px 11px}
+  .factor .k{font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .factor .v{font-size:13px;font-weight:600;margin:2px 0 0}
+  .dot3{display:inline-block;width:7px;height:7px;border-radius:50%;margin-left:6px;vertical-align:1px}
+  .g{background:var(--green)} .a{background:var(--amber)} .r{background:var(--low)}
+  .brands{font-family:var(--mono);font-size:12px;margin:14px 0 0;line-height:1.8}
+  .brands span{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:2px 8px;margin:0 5px 5px 0;display:inline-block}
+
+  .track{border:1px solid var(--line);border-radius:11px;padding:15px;margin:12px 0 0;background:var(--panel2)}
+  .track h3{font-family:var(--disp);font-weight:600;font-size:14px;margin:0 0 3px;display:flex;align-items:center;gap:8px}
+  .pill{font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:5px;border:1px solid var(--line);color:var(--signal)}
+  .pill.ent{color:var(--cite);border-color:#6b541d}
+  .track ul{margin:8px 0 0;padding-left:18px;font-size:13px;color:#D6E0E6}
+  .track li{margin:0 0 5px}
+
+  .calc{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+  .calc:last-child{border-bottom:none}
+  .calc .lhs{font-size:13px;color:var(--muted)}
+  .calc .rhs{font-family:var(--disp);font-weight:600;font-size:20px;color:var(--signal)}
+  .calc .rhs.ent{color:var(--cite)}
+  .calc .formula{font-family:var(--mono);font-size:11px;color:var(--muted);display:block;margin-top:2px}
+  .epc{background:var(--panel2);border-radius:9px;padding:11px 13px;margin:12px 0 0}
+  .epc .row{display:flex;justify-content:space-between;font-size:13px;padding:3px 0}
+  .epc .row .val{font-family:var(--mono);color:var(--cite);font-weight:500}
+
+  .caution{border:1px solid #6b541d;background:#241c0a;border-radius:11px;padding:14px 16px;margin:14px 0 0;font-size:13px;color:#F0DFAE}
+  .caution b{color:var(--cite)}
+
+  table{width:100%;border-collapse:collapse;font-size:13px;margin:2px 0 0}
+  th,td{padding:9px 8px;text-align:right;border-bottom:1px solid var(--line)}
+  th:first-child,td:first-child{text-align:left}
+  th{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:500}
+  td.metric{color:var(--ink)} td.num{font-family:var(--mono)}
+  .col-base{color:var(--signal);font-weight:600}
+
+  .howrow{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+  .howrow:last-child{border-bottom:none}
+  .howrow .q{font-size:13px;color:var(--muted);flex:0 0 44%}
+  .howrow .a2{font-size:13px;color:var(--ink);text-align:right;font-weight:500}
+  .disclaimer{font-size:12px;color:var(--muted);border-top:1px solid var(--line);margin-top:8px;padding-top:16px;line-height:1.55}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="eyebrow">Affiliate Sizing & Structure · B2B / SMB</p>
+  <h1>How big could your affiliate program be — and how should you <em>structure</em> and <em>price</em> it?</h1>
+  <p class="lede">Affiliate is largely a mid- and lower-funnel channel — strongest at intercepting and closing demand that already exists. It can create awareness too, but publishers feature the brands that convert, and conversion depends on the recognition and trust you've already built. Enter your numbers — LTV, media margin, conversion rate, and an assumed lift — and this sizes what affiliate could realistically drive, then designs the program: self-serve, sales-assisted, or both.</p>
+
+  <div class="grid">
+    <!-- INPUTS -->
+    <div>
+      <div class="card">
+        <div class="group-label">Demand context</div>
+        <label class="fld" for="cat">Category</label>
+        <select id="cat"></select>
+        <div class="two">
+          <div><label class="fld" for="branded">Branded searches / mo</label><input type="number" id="branded" value="12000" min="0" step="500"></div>
+          <div><label class="fld" for="inbound">Inbound visitors / mo</label><input type="number" id="inbound" value="60000" min="0" step="1000"></div>
+        </div>
+        <label class="fld" for="organic">Organic visibility</label>
+        <select id="organic">
+          <option value="3">Strong — ranks for category terms</option>
+          <option value="2" selected>Moderate — some presence</option>
+          <option value="1">Limited — little organic footprint</option>
+        </select>
+
+        <div class="group-label">Motion & structure</div>
+        <label class="fld" for="selfserve">Is your product self-serve?</label>
+        <select id="selfserve">
+          <option value="full" selected>Yes — customers sign up on their own</option>
+          <option value="hybrid">Mostly — self-serve with some sales assist</option>
+          <option value="no">No — a rep is needed to close</option>
+        </select>
+        <label class="fld" for="cycle">Typical sales cycle</label>
+        <select id="cycle">
+          <option value="week">About a week</option>
+          <option value="month" selected>About a month</option>
+          <option value="multi">Multiple months</option>
+        </select>
+        <label class="fld" for="commit">Minimum commitment to start ($)</label>
+        <input type="number" id="commit" value="300" min="0" step="50">
+        <p class="hint">Price point signal — $1,000+ purchases usually need a rep to close.</p>
+        <label class="fld" for="ent">Also have an enterprise / mid-market segment?</label>
+        <select id="ent"><option value="no" selected>No</option><option value="yes">Yes</option></select>
+        <label class="fld" for="ae">AE / sales capacity to close leads?</label>
+        <select id="ae"><option value="yes" selected>Yes</option><option value="no">No</option></select>
+
+        <div class="group-label">Commission & EPC economics</div>
+        <label class="fld" for="ltv" id="ltvLabel">Customer LTV ($)</label>
+        <input type="number" id="ltv" value="3000" min="0" step="100">
+        <div id="entWrap" class="hidden">
+          <label class="fld" for="entltv">Enterprise deal LTV ($)</label>
+          <input type="number" id="entltv" value="25000" min="0" step="500">
+        </div>
+        <div id="sqlWrap" class="hidden">
+          <label class="fld" for="sqlconv">SQL → sale conversion (%)</label>
+          <input type="number" id="sqlconv" value="5" min="0" max="100" step="1">
+        </div>
+        <label class="fld" for="mm">Target media margin (%)</label>
+        <input type="number" id="mm" value="70" min="0" max="95" step="5">
+        <p class="hint">Media margin = revenue kept vs. paid out. 70% ≈ pay 30% of value.</p>
+        <label class="fld" for="clickconv">Affiliate click → conversion rate (%)</label>
+        <input type="number" id="clickconv" value="3" min="0" max="100" step="0.5">
+        <p class="hint">Used for publisher EPC (earnings per click). Click → signup, or click → SQL on the sales track.</p>
+
+        <div class="group-label">Sizing</div>
+        <label class="fld" for="baseconv">Baseline conversions / mo</label>
+        <input type="number" id="baseconv" value="500" min="0" step="10">
+        <p class="hint" id="baseHint">Your current monthly conversions — affiliate lift is applied on top.</p>
+        <label class="fld" for="lift">Assumed affiliate lift (%)</label>
+        <p class="guidance">Affiliate programs on average lead to a 10–20% lift in incremental conversions after six months.</p>
+        <div class="slider-row">
+          <input type="range" id="lift" min="1" max="50" value="10" step="1">
+          <div class="slider-val" id="liftVal">10%</div>
+        </div>
+        <div class="presets" id="presets"></div>
+        <label class="fld" for="rev">Annual revenue</label>
+        <select id="rev">
+          <option value="s">&lt;$10M</option><option value="m" selected>$10–25M</option>
+          <option value="l">$25–50M</option><option value="xl">$50M+</option>
+        </select>
+        <label class="fld" for="existing">Existing affiliate activity</label>
+        <select id="existing">
+          <option value="none" selected>None</option>
+          <option value="informal">Informal / a few partners</option>
+          <option value="established">Established program</option>
+        </select>
+      </div>
+      <p class="note">Category ratings and brand lists are starting points — refine with your experience. All math is transparent and recalculates as you type.</p>
+    </div>
+
+    <!-- RESULTS -->
+    <div>
+      <div class="card hero-out"><h2>What affiliate could drive</h2><div class="sub">Baseline conversions × assumed lift, valued at your LTV and costed at your commission.</div><div id="sizing"></div></div>
+      <div id="timing" class="verdict"></div>
+      <div class="card"><h2>Program structure</h2><div class="sub">How to run and measure it, based on your commitment level and segments.</div><div id="structure"></div></div>
+      <div class="card"><h2>Commission & publisher EPC</h2><div class="sub">Commission set from LTV and media margin; EPC shows what a publisher earns per click.</div><div id="commission"></div></div>
+      <div class="card"><h2>Category read</h2><div class="sub">A crowded, funded field is a tailwind; it colors sizing, it doesn't gate it.</div><div id="catRead"></div></div>
+      <div class="card"><h2>How to build it</h2><div id="howto"></div></div>
+      <p class="disclaimer">Sizing is a planning model, not a forecast. It applies your assumed lift to baseline conversions, values them at LTV, and costs them at the commission you set; conservative/base/stretch bracket your lift assumption. Enterprise/SQL volume depends on your sales motion. Replace assumptions with live data once you have it.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+const CATS=[
+ {name:"HR & Payroll",density:3,eco:3,brands:["Gusto","Rippling","Deel","Justworks","ADP","Paychex","BambooHR"]},
+ {name:"SMB SaaS & Productivity",density:3,eco:3,brands:["monday.com","Asana","ClickUp","Notion","Airtable","Smartsheet"]},
+ {name:"Accounting & Bookkeeping",density:3,eco:3,brands:["QuickBooks","Xero","FreshBooks","Wave","Zoho Books","Bench"]},
+ {name:"Website & Ecommerce Platforms",density:3,eco:3,brands:["Shopify","Wix","Squarespace","BigCommerce","Webflow"]},
+ {name:"Email & Marketing Automation",density:3,eco:3,brands:["Mailchimp","Klaviyo","ActiveCampaign","ConvertKit","Brevo","HubSpot"]},
+ {name:"Web Hosting & Infrastructure",density:3,eco:3,brands:["Bluehost","SiteGround","Kinsta","WP Engine","Cloudways","Hostinger"]},
+ {name:"VPN & Cybersecurity",density:3,eco:3,brands:["NordVPN","ExpressVPN","1Password","Dashlane","Proton"]},
+ {name:"Fintech, Payments & Business Banking",density:3,eco:2,brands:["Stripe","Square","Mercury","Brex","Ramp","Bill.com"]},
+ {name:"Business Insurance",density:3,eco:2,brands:["Next Insurance","Coalition","Embroker","Hiscox","Thimble"]},
+ {name:"Field Service / Local Business Software",density:2,eco:1,brands:["ServiceTitan","Jobber","Housecall Pro","Workiz"]},
+ {name:"Telehealth & Group Benefits",density:2,eco:1,brands:["Justworks Benefits","Rippling","Sana","Gusto"]},
+ {name:"Other / Emerging category",density:1,eco:1,brands:["(enter your competitive set)"]},
+];
+const REV_OVERHEAD={s:36000,m:66000,l:120000,xl:200000};
+const PRESETS=[5,10,15,25];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?"":s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const money=n=>"$"+Math.round(n).toLocaleString();
+const moneyK=n=>{
+  if(n>=1e6) return "$"+(n/1e6).toFixed(n>=1e7?0:1)+"M";
+  if(n>=1000) return "$"+Math.round(n/1000)+"k";
+  return "$"+Math.round(n);
+};
+CATS.forEach((c,i)=>{const o=document.createElement("option");o.value=i;o.textContent=c.name;$("#cat").appendChild(o);});
+PRESETS.forEach(p=>{const b=document.createElement("button");b.className="preset";b.textContent=p+"%";b.dataset.v=p;
+  b.onclick=()=>{$("#lift").value=p;syncLift();compute();};$("#presets").appendChild(b);});
+function syncLift(){const v=+$("#lift").value;$("#liftVal").textContent=v+"%";
+  document.querySelectorAll(".preset").forEach(b=>b.classList.toggle("on",+b.dataset.v===v));}
+
+function demandScore(branded,inbound,organic){const b=branded>=5000?3:branded>=1000?2:1;const v=inbound>=20000?3:inbound>=5000?2:1;return Math.round((b+v+organic)/9*100);}
+
+function compute(){
+  const c=CATS[+$("#cat").value];
+  const branded=+$("#branded").value||0, inbound=+$("#inbound").value||0, organic=+$("#organic").value;
+  const commit=+$("#commit").value||0, hasEnt=$("#ent").value==="yes", ae=$("#ae").value==="yes";
+  const selfserve=$("#selfserve").value, cycle=$("#cycle").value;
+  const ltv=+$("#ltv").value||0, entltv=+$("#entltv").value||0, sqlconv=(+$("#sqlconv").value||0)/100;
+  const mm=(+$("#mm").value||0)/100, clickconv=(+$("#clickconv").value||0)/100;
+  const baseconv=+$("#baseconv").value||0, lift=(+$("#lift").value||0)/100, rev=$("#rev").value, existing=$("#existing").value;
+  syncLift();
+
+  const motion = hasEnt ? "dual" : (selfserve==="no" ? "sales" : "selfserve");
+  const attrWindow = cycle==="week" ? "7–14 day attribution window" : cycle==="month" ? "30-day attribution window" : "60–90+ day attribution window";
+  // even a self-serve product can need sales follow-up at higher ticket / longer cycle (the Yelp case)
+  const needsSalesSupport = (motion==="sales"||motion==="dual") || (motion==="selfserve" && (selfserve==="hybrid" || commit>=1000 || cycle==="multi"));
+  $("#entWrap").classList.toggle("hidden",motion!=="dual");
+  $("#sqlWrap").classList.toggle("hidden",!(motion==="sales"||motion==="dual"));
+  $("#ltvLabel").textContent = motion==="sales"?"Average deal LTV ($)":motion==="dual"?"Self-serve (SMB) LTV ($)":"Customer LTV ($)";
+  $("#baseHint").textContent = motion==="sales"?"Your current monthly SQLs — affiliate lift is applied on top.":"Your current monthly conversions — affiliate lift is applied on top.";
+
+  // commission + EPC
+  const dealLTV = motion==="dual"?entltv:ltv;
+  const selfBounty = ltv*(1-mm);
+  const sqlVal = dealLTV*sqlconv;
+  const sqlBounty = sqlVal*(1-mm);
+  const selfEPC = selfBounty*clickconv;
+  const sqlEPC = sqlBounty*clickconv;
+
+  // ---- SIZING (headline) ----
+  const unit = motion==="sales" ? "SQLs" : "conversions";
+  const perUnit = motion==="sales" ? sqlBounty : selfBounty;
+  const unitValue = motion==="sales" ? sqlVal : ltv;
+  const overhead=REV_OVERHEAD[rev];
+  const mult=[0.6,1.0,1.5];
+  const scen=["Conservative","Base","Stretch"].map((nm,i)=>{
+    const l=Math.min(lift*mult[i],0.5);
+    const incMo=baseconv*l, incYr=incMo*12;
+    const valYr=incYr*unitValue, cost=incYr*perUnit, eff=incYr>0?(cost+overhead)/incYr:0;
+    return {nm,l,incMo,incYr,valYr,cost,eff};
+  });
+  const base=scen[1];
+  let sz=`<p class="headline-num">${Math.round(base.incMo).toLocaleString()} ${unit}/mo</p>
+    <p class="headline-cap">Incremental at ${Math.round(base.l*100)}% lift · ${moneyK(base.valYr)} ${motion==="sales"?"attributed value":"revenue"}/yr · ${money(base.eff)} effective ${motion==="sales"?"cost/SQL":"CAC"}</p>`;
+  sz+=`<table style="margin-top:16px"><tr><th>Metric</th><th>Conservative</th><th class="col-base">Base</th><th>Stretch</th></tr>`;
+  const row=(lab,fn)=>{sz+=`<tr><td class="metric">${lab}</td>`+scen.map((s,i)=>`<td class="num ${i===1?'col-base':''}">${fn(s)}</td>`).join("")+`</tr>`;};
+  row("Assumed lift",s=>Math.round(s.l*100)+"%");
+  row(`Incremental ${unit} / mo`,s=>Math.round(s.incMo).toLocaleString());
+  row(motion==="sales"?"Attributed value / yr":"Affiliate revenue / yr",s=>moneyK(s.valYr));
+  row("Commission cost / yr",s=>moneyK(s.cost));
+  row("Program overhead / yr",()=>moneyK(overhead));
+  row(motion==="sales"?"Effective cost / SQL":"Effective affiliate CAC",s=>money(s.eff));
+  sz+=`</table>`;
+  sz+=`<p class="note" style="margin-top:12px">Off ${baseconv.toLocaleString()} baseline ${unit}/mo. Conservative/Base/Stretch bracket your ${Math.round(lift*100)}% lift (×0.6 / ×1.0 / ×1.5).${motion==="dual"?" Shows the self-serve track; size the enterprise SQL track from your sales pipeline.":""}</p>`;
+  $("#sizing").innerHTML=sz;
+
+  // ---- demand context verdict ----
+  const d=demandScore(branded,inbound,organic);
+  let cls,label,head,body;
+  if(d.score>=70){cls="v-green";label=existing==="established"?"Well-positioned":"Demand is there";
+    head="Affiliates can back you";
+    body=`With <strong>${branded.toLocaleString()} branded searches</strong> and <strong>${inbound.toLocaleString()} visitors/mo</strong>, you're known and converting enough that publishers — who chase earnings per click — will feature you. Affiliate catches people already researching you and closes them.`;
+  } else if(d.score>=45){cls="v-amber";label="Building";
+    head="Enough to start, expect a ramp";
+    body=`Publishers feature brands that convert, and your recognition is still building (${branded.toLocaleString()} branded searches, ${inbound.toLocaleString()} visitors/mo). You can launch, but top publishers may under-feature you on EPC until awareness and conversion grow.`;
+  } else {cls="v-red";label="Thin brand signal";
+    head="Publishers may not prioritize you yet";
+    body=`Affiliates rank placements by earnings per click, which depends on brand recognition and conversion. With ${branded.toLocaleString()} branded searches and ${inbound.toLocaleString()} visitors/mo, you may struggle to get featured. Build awareness (paid, product-led, or organic) so your EPC competes.`;
+  }
+  $("#timing").className="verdict "+cls;
+  $("#timing").innerHTML=`<div class="v-label">Demand context · ${label}</div><div class="v-head">${head}</div><p class="v-body">${body}</p>`;
+
+  // ---- structure ----
+  let st="";
+  const hybridLine = selfserve==="hybrid" ? `<li>Self-serve entry, but loop AEs in to close the share that needs a nudge — you still get affiliate credit.</li>` : "";
+  const selfTrack=`<div class="track"><h3><span class="pill">Self-serve track</span></h3><ul>
+    <li>Flat bounty per activated signup, pixel/postback tracked — DTC-style.</li>
+    <li>Measure signup → activation; ${attrWindow}.</li>
+    ${hybridLine}
+    <li>Recruit comparison/review publishers and creators who close researchers.</li></ul></div>`;
+  const salesTrack=`<div class="track"><h3><span class="pill ent">Sales-assisted track</span></h3><ul>
+    <li>Pay on <b>SQL</b> so partners get paid fast, optionally plus a slice of closed-won LTV.</li>
+    <li>Measure MQL → SQL → pipeline; ${attrWindow}; loop AEs in to close.</li>
+    <li>Arbitrage the funnel — keep SQL→sale conversion high to hold target media margin.</li></ul></div>`;
+  if(motion==="selfserve") st=selfTrack;
+  else if(motion==="sales") st=salesTrack;
+  else st=selfTrack+salesTrack+`<p class="note" style="margin-top:10px">Run both in one program: a self-serve bounty for SMB alongside a per-SQL bounty for enterprise. Keep separate landing paths so they don't cannibalize attribution.</p>`;
+  if(needsSalesSupport && !ae){
+    const why = motion==="selfserve" ? `Even though it's self-serve, a $${commit.toLocaleString()}+ ticket or a longer cycle means a rep often has to close` : `At a $${commit.toLocaleString()}+ commitment you'll need sales to close affiliate-sourced leads`;
+    st+=`<div class="caution"><b>Caution — you'll want sales follow-up here.</b> ${why}. Without AEs in the loop, qualified leads leak and the program underperforms. Line up sales support before scaling.</div>`;
+  }
+  $("#structure").innerHTML=st;
+
+  // ---- commission + EPC ----
+  let cm="";
+  if(motion==="selfserve"||motion==="dual")
+    cm+=`<div class="calc"><div class="lhs">Self-serve bounty per signup<span class="formula">${money(ltv)} LTV × (1 − ${Math.round(mm*100)}% media margin)</span></div><div class="rhs">${money(selfBounty)}</div></div>`;
+  if(motion==="sales"||motion==="dual"){
+    cm+=`<div class="calc"><div class="lhs">SQL value<span class="formula">${money(dealLTV)} deal LTV × ${Math.round(sqlconv*100)}% SQL→sale</span></div><div class="rhs ent">${money(sqlVal)}</div></div>`;
+    cm+=`<div class="calc"><div class="lhs">Bounty per SQL<span class="formula">${money(sqlVal)} SQL value × (1 − ${Math.round(mm*100)}% media margin)</span></div><div class="rhs ent">${money(sqlBounty)}</div></div>`;
+  }
+  cm+=`<div class="epc">`;
+  if(motion==="selfserve"||motion==="dual")
+    cm+=`<div class="row"><span>Publisher EPC (self-serve) — ${money(selfBounty)} × ${(clickconv*100)}% click→conv</span><span class="val">${money(selfEPC)}/click</span></div>`;
+  if(motion==="sales"||motion==="dual")
+    cm+=`<div class="row"><span>Publisher EPC (SQL) — ${money(sqlBounty)} × ${(clickconv*100)}% click→SQL</span><span class="val">${money(sqlEPC)}/click</span></div>`;
+  cm+=`</div><p class="note" style="margin-top:10px">"Good" EPC varies widely by publisher type — a coupon site, a review site, and a newsletter all judge it differently. Read these against the publishers you know.</p>`;
+  $("#commission").innerHTML=cm;
+
+  // ---- category read ----
+  const dc=v=>v>=3?"g":v>=2?"a":"r";
+  const densLbl=c.density>=3?"Crowded — 5+ funded brands":c.density===2?"Moderate — a few funded brands":"Thin — few funded brands";
+  const ecoLbl=c.eco>=3?"Mature":c.eco===2?"Developing":"Thin";
+  let cr=`<div class="factors">
+    <div class="factor"><div class="k">Funded competitive density</div><div class="v">${densLbl}<span class="dot3 ${dc(c.density)}"></span></div></div>
+    <div class="factor"><div class="k">Publisher ecosystem</div><div class="v">${ecoLbl}<span class="dot3 ${dc(c.eco)}"></span></div></div></div>`;
+  cr+=`<div class="brands">Who competes for affiliate placement: `+c.brands.map(b=>`<span>${esc(b)}</span>`).join("")+`</div>`;
+  cr+=`<p class="note" style="margin-top:12px">${c.density>=3?"A crowded, funded field means more comparison content and publishers to recruit — a tailwind on the lift you can realistically expect.":c.density===2?"A moderate field supports affiliate with a smaller publisher pool — temper the lift assumption.":"A thin field means fewer publishers monetizing the category — expect a smaller program and more hands-on recruiting."}</p>`;
+  $("#catRead").innerHTML=cr;
+
+  // ---- how-to ----
+  const big=rev==="l"||rev==="xl";
+  const model=big?"In-house partnerships hire (+ contractor support)":"Managed / agency to start, bring in-house as it scales";
+  const platform=big?"Enterprise network — Impact, PartnerStack, or Everflow":"Starter platform — Rewardful, Refersion, or Tapfiliate";
+  const opex=rev==="s"?"$3–5k / mo":rev==="m"?"$5–10k / mo":rev==="l"?"$10–18k / mo":"$18–30k / mo";
+  const track=(motion==="selfserve"?"Pixel/postback + last-touch":motion==="sales"?"CRM-integrated MQL/SQL/pipeline":"Both: pixel for self-serve, CRM/pipeline for enterprise")+" · "+attrWindow;
+  let h="";const hr=(q,a)=>h+=`<div class="howrow"><div class="q">${q}</div><div class="a2">${esc(a)}</div></div>`;
+  hr("Run in-house or agency?",model);
+  hr("Tracking platform",platform);
+  hr("Attribution / measurement",track);
+  hr("Est. program opex",opex+" (excl. commissions)");
+  $("#howto").innerHTML=h;
+}
+document.querySelectorAll("select,input").forEach(el=>el.addEventListener("input",compute));
+syncLift(); compute();
+</script>
+</body>
+</html>
